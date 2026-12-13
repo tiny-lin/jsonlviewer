@@ -1,0 +1,3 @@
+target: /data/apps/jsonlviewer/current
+post_deploy:
+  - jsonlviewer-check

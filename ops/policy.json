@@ -1,0 +1,6 @@
+{
+  "targets": ["/data/apps/jsonlviewer/current"],
+  "hooks": ["jsonlviewer-check"],
+  "required_hooks": ["jsonlviewer-check"],
+  "required_files": ["index.html", "logo.svg", "folder.svg"]
+}

@@ -1,0 +1,15 @@
+node_modules
+dist
+test-results
+playwright-report
+.bench
+.DS_Store
+/.claude/
+/.codex/
+/site.zip
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*_nginx.zip
