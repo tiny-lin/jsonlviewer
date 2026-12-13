@@ -42,7 +42,7 @@ jobs:
     timeout-minutes: 8
     environment:
       name: production
-      url: https://platform.tinylin.com
+      url: https://platform.tinylin.com/jsonl/
     concurrency:
       group: jsonlviewer-production
       cancel-in-progress: false

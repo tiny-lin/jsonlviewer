@@ -28,16 +28,18 @@ npm run preview -- --host 127.0.0.1
 
 构建会先检查 TypeScript 类型。将整个 `dist/` 目录发布到静态 HTTP(S) 站点并保留相对目录结构。生产站点建议使用 HTTPS，以便浏览器允许剪贴板操作。若站点设置了内容安全策略，需允许应用加载本地资源和启动 Blob Worker。预览命令只用于本地核验。
 
-### 发布到 platform.tinylin.com
+### 发布到 platform.tinylin.com/jsonl
 
-[GitHub Actions](https://github.com/tiny-lin/jsonlviewer/actions/workflows/deploy.yml) 对指向 `main` 的 PR 运行单元测试、构建和打包。启用部署后，推送到 `main` 或手动运行该分支的工作流会发布到 [platform.tinylin.com](https://platform.tinylin.com/)。构建和发布分别运行，只有发布任务能读取生产密钥。
+[GitHub Actions](https://github.com/tiny-lin/jsonlviewer/actions/workflows/deploy.yml) 对指向 `main` 的 PR 运行单元测试、构建和打包。启用部署后，推送到 `main` 或手动运行该分支的工作流会发布到 [platform.tinylin.com/jsonl](https://platform.tinylin.com/jsonl/)。构建和发布分别运行，只有发布任务能读取生产密钥。
+
+Nginx 将 `/jsonl` 重定向到 `/jsonl/`，保留查询参数。Vite 使用相对资源路径，脚本、样式、字体和图标都从 `/jsonl/` 下加载。发布包内无需额外的 `jsonl` 目录。域名根路径和其他路径留给其他应用。
 
 本地执行 `npm run build && python3 ops/package.py` 可生成同格式的 `site.zip`。压缩包根目录包含静态文件和 [deploy.yml](deploy.yml)。服务器的 `/usr/local/bin/deploy` 读取配置后只发布静态文件，切换 `/data/apps/jsonlviewer/current` 并通过 HTTPS 比对首页、图标、脚本、样式和字体。检查失败自动恢复上一个版本。内容有误时，在 `main` 撤销错误提交并推送。
 
 首次接入已有 Lighthouse 发布服务时，按以下顺序配置。
 
 1. 在服务器创建独立的普通账号 `jsonlviewerdeploy`，由它持有 `/data/apps/jsonlviewer`。专用公钥使用 `restrict,command="/usr/bin/python3 -I /usr/local/bin/deploy"` 限制。由 root 持有账号的 SSH 配置以及 `/etc/deploy/jsonlviewerdeploy/` 下的 [policy.json](ops/policy.json) 和 [jsonlviewer-check.sh](ops/jsonlviewer-check.sh)。仓库更新不会改动已安装的策略或脚本。
-2. 确认域名解析，安装匹配的证书与私钥，按 [Nginx 配置](ops/platform.conf) 中的路径放置或调整引用。将配置安装到 `/etc/nginx/conf.d/jsonlviewer.conf`，通过 `nginx -t` 后平滑重载。
+2. 确认域名解析，安装匹配的证书与私钥，按 [Nginx 配置](ops/platform.conf) 中的路径放置或调整引用。新站点可将配置安装到 `/etc/nginx/conf.d/jsonlviewer.conf`。如果已配置同域名站点，只合并对应端口的 `/jsonl` 和 `/jsonl/` 前缀相关规则，保留现有根路径和其他路由。通过 `nginx -t` 后平滑重载。
 3. 在 GitHub 设置仅允许 `main` 分支部署的 `production` 环境。设置环境密钥 `JSONL_HOST`（主机地址）、`JSONL_SSH_KEY`（专用私钥）和 `JSONL_KNOWN_HOSTS`（以 `jsonlviewer-origin ssh-ed25519 ` 开头的已核验主机公钥行）。密钥和证书包均不入库。
 4. 将仓库变量 `DEPLOY_ENABLED` 设为 `true`，在 `main` 手动运行工作流。检查发布日志中的提交哈希和 `jsonlviewer-check` 结果，打开线上示例验证搜索。移除该变量可暂停后续发布。
 
