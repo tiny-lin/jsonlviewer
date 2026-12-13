@@ -14,10 +14,8 @@ nav a:hover{color:var(--accent)}
 .drop-inner h2{font-size:23px;margin:9px 0 3px;letter-spacing:-.035em}
 .drop-inner p{font-size:14px}
 .drop-inner .primary{margin:23px 0 12px;min-width:178px;font-size:16px;height:48px;border-radius:11px;gap:10px}
-.alternatives,.privacy{display:flex;gap:9px;align-items:center;justify-content:center;color:var(--sub);font-size:14px}
+.alternatives{display:flex;gap:9px;align-items:center;justify-content:center;color:var(--sub);font-size:14px}
 .alternatives i{height:15px;width:1px;background:var(--line)}
-.privacy{margin-top:23px;font-size:13px}
-.privacy svg{color:var(--mint)}
 .features{max-width:1080px;padding:22px 32px 70px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
 .features>div{display:flex;align-items:flex-start;gap:15px}
 .features span{border-radius:13px;padding:12px;color:var(--accent);background:var(--soft)}
@@ -34,4 +32,5 @@ nav a:hover{color:var(--accent)}
 .info p{margin:0 0 16px}footer{color:var(--sub);font-size:14px;padding-block:22px}
 .toast,.drop-hint{position:fixed;z-index:50;top:75px;left:50%;transform:translateX(-50%);padding:6px 16px}
 .drop-hint{inset:10px;transform:none;pointer-events:none;background:var(--soft);border:2px dashed;border-radius:16px;color:var(--accent);font-size:26px;display:grid;place-content:center;opacity:.95}
-@media(max-width:780px){.top nav{display:none}.features{grid-template-columns:1fr;max-width:480px;gap:20px;padding-bottom:32px}.top>div{height:62px;gap:6px}.hero{padding:48px 14px 32px}.drop-inner h2{font-size:20px}.hero h1{font-size:clamp(29px,7.5vw,46px)}.hero>p{margin:12px 12px 24px}.alternatives{gap:2px}.privacy{font-size:12px}.drop-inner img{width:148px}.drop-inner{padding:18px 4px 10px}}
+@media(max-width:910px){.top nav{display:none}}
+@media(max-width:780px){.features{grid-template-columns:1fr;max-width:480px;gap:20px;padding-bottom:32px}.top>div{height:62px;gap:6px}.hero{padding:48px 14px 32px}.drop-inner h2{font-size:20px}.hero h1{font-size:clamp(29px,7.5vw,46px)}.hero>p{margin:12px 12px 24px}.alternatives{gap:2px}.drop-inner img{width:148px}.drop-inner{padding:18px 4px 10px}}

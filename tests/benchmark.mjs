@@ -9,7 +9,9 @@ import { fixtures, record } from './fixtures.mjs'
 
 const dir = await mkdtemp(join(os.tmpdir(), 'jsonl-bench-'))
 let browser, server, timer, page
-const metrics = {}
+const historyMode = process.env.HISTORY_MODE ?? 'on'
+assert.ok(['on', 'off', 'limited'].includes(historyMode))
+const metrics = { historyMode }
 const clock = () => Math.round(performance.now())
 function measure(key, start) {
   metrics[key] = clock() - start
@@ -32,6 +34,19 @@ try {
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto(server.resolvedUrls.local[0])
   await page.getByText('Try demo').waitFor()
+  if (historyMode === 'off') await page.getByRole('switch').click()
+  if (historyMode === 'limited') {
+    const session = await page.context().newCDPSession(page)
+    metrics.quotaOverride = 16 * 1024 * 1024
+    await session.send('Storage.overrideQuotaForOrigin', {
+      origin: new URL(page.url()).origin,
+      quotaSize: metrics.quotaOverride,
+    })
+  }
+  metrics.quota = await page.evaluate(
+    async () => (await navigator.storage.estimate()).quota,
+  )
+  console.log({ historyMode, quota: metrics.quota })
   console.log(
     os.platform(),
     os.release(),
@@ -102,6 +117,25 @@ try {
     { timeout: 60000 },
   )
   measure('index', begin)
+  metrics.indexPeakRendererRSSMiB = Math.round(peak)
+  await page.waitForFunction(
+    () =>
+      !document
+        .querySelector('[data-testid=history-status]')
+        ?.textContent.includes('Saving'),
+    null,
+    { timeout: 60000 },
+  )
+  const state = await page.getByTestId('history-status').innerText()
+  console.log('History:', state)
+  assert.match(
+    state,
+    {
+      on: /Saved in this browser/,
+      off: /Auto-save was off/,
+      limited: /Free up browser storage/,
+    }[historyMode],
+  )
   await button('Raw').click()
   for (const n of [1, 500000, 1000000]) {
     const now = clock()
@@ -214,6 +248,27 @@ try {
   metrics.peakRendererRSSMiB = Math.round(peak)
   metrics.samples = samples
   assert.ok(samples > 5)
+  if (historyMode === 'on') {
+    await button('Close file').click()
+    await page
+      .locator('.history-open')
+      .filter({ hasText: 'million.jsonl' })
+      .first()
+      .click()
+    await page.waitForFunction(
+      () =>
+        document
+          .querySelector('[data-testid=stats]')
+          ?.textContent.startsWith('1,000,000 lines'),
+      null,
+      { timeout: 60000 },
+    )
+    await button('Raw').click()
+    await jump.fill('1000000')
+    await jump.press('Enter')
+    await textIs('.detail-scroll .raw', record(1000000))
+    console.log('Reopened 1 GB copy and verified final row')
+  }
   assert.deepEqual(errors, [])
   console.log('PASS', metrics)
 } catch (e) {
