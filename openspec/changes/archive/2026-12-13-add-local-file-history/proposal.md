@@ -17,7 +17,7 @@
 
 ### Modified Capabilities
 
-- `local-jsonl` 调整「本地处理和会话隔离」，仅为已启用的文件历史放开本地持久化，保留离线阅读、禁止上传和会话隔离要求。基线见 [首版规格](../add-jsonl-reviewer/specs/local-jsonl/spec.md)，尚未归档。
+- `local-jsonl` 调整「本地处理和会话隔离」，仅为已启用的文件历史放开本地持久化，保留离线阅读、禁止上传和会话隔离要求。基线见 [首版规格](../2026-12-13-add-jsonl-reviewer/specs/local-jsonl/spec.md)。
 
 ## Impact
 
